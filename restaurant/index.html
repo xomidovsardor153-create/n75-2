@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant AI Assistant & Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <i data-lucide="chef-hat" style="color: var(--gold-primary);"></i>
+        <span>AI RESTORAN</span>
+      </div>
+
+      <!-- Navigation Tabs (Mijoz / Admin) -->
+      <div class="nav-tabs">
+        <button class="tab-btn active" id="customerTabBtn" onclick="switchView('customer')">
+          <i data-lucide="user"></i> Mijoz sahifasi
+        </button>
+        <button class="tab-btn" id="adminTabBtn" onclick="switchView('admin')">
+          <i data-lucide="shield-check"></i> Admin Panel
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button class="cart-toggle-btn" onclick="toggleCart(true)">
+          <i data-lucide="shopping-bag"></i>
+          <span>Savatcha</span>
+          <span class="cart-badge" id="cartCountBadge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== CLIENT (CUSTOMER) VIEW ==================== -->
+    <main class="view-section active" id="customerView">
+      <div class="customer-grid">
+        
+        <!-- Left Side: Chatbot Panel -->
+        <section class="chat-panel">
+          <div class="chat-header">
+            <div class="chat-avatar">
+              <i data-lucide="bot"></i>
+            </div>
+            <div class="chat-title">
+              <h3>AI Restoran Yordamchisi</h3>
+              <p>Onlayn • Samimiy va Tezkor</p>
+            </div>
+          </div>
+
+          <!-- Chat messages area -->
+          <div class="chat-messages" id="chatMessages">
+            <!-- Initial AI message -->
+            <div class="message ai">
+              <div class="chat-avatar" style="width: 32px; height: 32px; font-size: 0.9rem;">
+                <i data-lucide="bot"></i>
+              </div>
+              <div class="msg-bubble">Assalomu alaykum! 😊 Restoranimizga xush kelibsiz. 
+                
+                Men sizning AI yordamchingizman. Sizga menyu bo'yicha ma'lumot berishim, taom tavsiya qilishim yoki buyurtma berishingizga ko'maklashishim mumkin. 
+                
+                Sizga qanday yordam bera olaman?</div>
+            </div>
+          </div>
+
+          <!-- Chat input -->
+          <div class="chat-input-area">
+            <form class="chat-form" id="chatForm" onsubmit="handleChatSubmit(event)">
+              <input type="text" class="chat-input" id="chatInput" placeholder="Yordamchiga xabar yozing (masalan: 'Menga pizza tavsiya qil')..." required autocomplete="off">
+              <button type="submit" class="send-btn">
+                <i data-lucide="send"></i>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Right Side: Menu Panel -->
+        <section class="menu-panel">
+          <!-- Category Filters -->
+          <div class="menu-filters" id="categoryFilters">
+            <button class="menu-filter-btn active" data-category="all" onclick="filterMenu('all')">Barchasi</button>
+            <button class="menu-filter-btn" data-category="pizza" onclick="filterMenu('pizza')">Pizzalar</button>
+            <button class="menu-filter-btn" data-category="burger" onclick="filterMenu('burger')">Burgerlar</button>
+            <button class="menu-filter-btn" data-category="lavash" onclick="filterMenu('lavash')">Lavashlar</button>
+            <button class="menu-filter-btn" data-category="salat" onclick="filterMenu('salat')">Salatlar</button>
+            <button class="menu-filter-btn" data-category="ichimlik" onclick="filterMenu('ichimlik')">Ichimliklar</button>
+            <button class="menu-filter-btn" data-category="desert" onclick="filterMenu('desert')">Desertlar</button>
+          </div>
+
+          <!-- Scrollable Menu Grid -->
+          <div class="menu-items-scroll" id="menuItemsGrid">
+            <!-- Dynamic Menu Cards loaded from JS -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- ==================== ADMIN PANEL VIEW ==================== -->
+    <main class="view-section" id="adminView">
+      <div class="admin-layout">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar">
+          <button class="admin-sidebar-btn active" id="btnAdminDashboard" onclick="switchAdminTab('dashboard')">
+            <i data-lucide="layout-dashboard"></i> Dashboard
+          </button>
+          <button class="admin-sidebar-btn" id="btnAdminOrders" onclick="switchAdminTab('orders')">
+            <i data-lucide="clipboard-list"></i> Buyurtmalar <span class="cart-badge" id="newOrdersCountBadge" style="background: var(--red-accent); color: white; display: none;">0</span>
+          </button>
+          <button class="admin-sidebar-btn" id="btnAdminMenu" onclick="switchAdminTab('menu')">
+            <i data-lucide="menu"></i> Menyuni boshqarish
+          </button>
+        </aside>
+
+        <!-- Dynamic Content Panel -->
+        <section class="admin-content">
+          
+          <!-- 1. Dashboard Tab -->
+          <div class="admin-tab-content active" id="tabDashboard">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon"><i data-lucide="banknote"></i></div>
+                <div class="stat-info">
+                  <h4>Jami tushum</h4>
+                  <div class="stat-val" id="statTotalSales">0 UZS</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon"><i data-lucide="shopping-cart"></i></div>
+                <div class="stat-info">
+                  <h4>Barcha buyurtmalar</h4>
+                  <div class="stat-val" id="statTotalOrders">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon"><i data-lucide="activity"></i></div>
+                <div class="stat-info">
+                  <h4>Faol buyurtmalar</h4>
+                  <div class="stat-val" id="statActiveOrders">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Orders Section -->
+            <div class="card-wrapper" style="margin-top: 1rem;">
+              <div class="card-title-bar">
+                <h3>So'nggi buyurtmalar</h3>
+              </div>
+              <div class="table-responsive">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Buyurtma ID</th>
+                      <th>Mijoz</th>
+                      <th>Telefon</th>
+                      <th>Taomlar</th>
+                      <th>Jami narxi</th>
+                      <th>Holati</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentOrdersTableBody">
+                    <!-- Dynamic Rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Orders Tab -->
+          <div class="admin-tab-content" id="tabOrders">
+            <div class="card-wrapper">
+              <div class="card-title-bar">
+                <h3>Buyurtmalar boshqaruvi</h3>
+              </div>
+              <div class="table-responsive">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Sana/Vaqt</th>
+                      <th>Mijoz va Manzil</th>
+                      <th>Taomlar</th>
+                      <th>To'lov turi</th>
+                      <th>Jami Summa</th>
+                      <th>Holati</th>
+                      <th>Amallar</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ordersManagerTableBody">
+                    <!-- Dynamic Rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Menu Management Tab -->
+          <div class="admin-tab-content" id="tabMenu">
+            <div class="form-split">
+              <!-- Add/Edit Form -->
+              <div class="card-wrapper">
+                <div class="card-title-bar">
+                  <h3 id="formTitle">Yangi taom qo'shish</h3>
+                </div>
+                <form class="admin-form" id="menuForm" onsubmit="handleMenuFormSubmit(event)">
+                  <input type="hidden" id="editDishId" value="">
+                  
+                  <div class="form-field">
+                    <label for="dishName">Taom nomi</label>
+                    <input type="text" id="dishName" class="form-input" required placeholder="Masalan: Pepperoni Pizza">
+                  </div>
+
+                  <div class="form-group-row">
+                    <div class="form-field">
+                      <label for="dishCategory">Kategoriya</label>
+                      <select id="dishCategory" class="form-input" required>
+                        <option value="pizza">Pizza</option>
+                        <option value="burger">Burger</option>
+                        <option value="lavash">Lavash</option>
+                        <option value="salat">Salat</option>
+                        <option value="ichimlik">Ichimlik</option>
+                        <option value="desert">Desert</option>
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label for="dishPrice">Narxi (UZS)</label>
+                      <input type="number" id="dishPrice" class="form-input" required placeholder="Masalan: 75000">
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="dishDescription">Tavsif (Description)</label>
+                    <textarea id="dishDescription" class="form-input" style="height: 60px; resize: none;" required placeholder="Taom haqida qisqacha ma'lumot..."></textarea>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="dishIngredients">Tarkibi (Ingredients - vergul bilan ajrating)</label>
+                    <input type="text" id="dishIngredients" class="form-input" required placeholder="Masalan: Mozzarella, Sosiska, Pomidor">
+                  </div>
+
+                  <div class="form-group-row">
+                    <div class="form-field">
+                      <label for="dishAllergens">Allergenlar (agar bo'lsa)</label>
+                      <input type="text" id="dishAllergens" class="form-input" placeholder="Masalan: Glyuten, Sut mahsulotlari">
+                    </div>
+                    <div class="form-field">
+                      <label for="dishImage">Rasm havolasi (URL)</label>
+                      <input type="text" id="dishImage" class="form-input" required placeholder="assets/name.png yoki rasm URL">
+                    </div>
+                  </div>
+
+                  <div class="form-group-row">
+                    <div class="form-field">
+                      <label for="dishSpicyLevel">Achchiqlik darajasi (0-3)</label>
+                      <select id="dishSpicyLevel" class="form-input">
+                        <option value="0">Achchiq emas (0)</option>
+                        <option value="1">Kam achchiq (1)</option>
+                        <option value="2">O'rtacha achchiq (2)</option>
+                        <option value="3">Juda achchiq (3)</option>
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label for="dishCookingTime">Tayyorlanish vaqti (daqiqa)</label>
+                      <input type="number" id="dishCookingTime" class="form-input" required placeholder="Masalan: 15">
+                    </div>
+                  </div>
+
+                  <div class="form-group-row">
+                    <div class="form-field" style="flex-direction: row; gap: 0.5rem; align-items: center; padding-top: 1rem;">
+                      <input type="checkbox" id="dishAvailable" checked style="width: 16px; height: 16px; accent-color: var(--gold-primary);">
+                      <label for="dishAvailable" style="cursor: pointer; user-select: none;">Sotuvda mavjud</label>
+                    </div>
+                    <div class="form-field">
+                      <label for="dishDiscount">Chegirma (%)</label>
+                      <input type="number" id="dishDiscount" class="form-input" value="0" placeholder="0">
+                    </div>
+                  </div>
+
+                  <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+                    <button type="submit" class="btn-admin" style="flex:1;"><i data-lucide="check"></i> Saqlash</button>
+                    <button type="button" class="btn-admin btn-danger" id="cancelEditBtn" style="display:none;" onclick="resetMenuForm()"><i data-lucide="x"></i> Bekor qilish</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Dishes List -->
+              <div class="card-wrapper">
+                <div class="card-title-bar">
+                  <h3>Menyudagi mavjud taomlar</h3>
+                </div>
+                <div class="table-responsive" style="max-height: 520px;">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Nomi</th>
+                        <th>Kategoriya</th>
+                        <th>Narxi</th>
+                        <th>Holati</th>
+                        <th>Amallar</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminMenuTableBody">
+                      <!-- Dynamic rows loaded from JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== SIDE CART DRAWER ==================== -->
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h3>Savatchangiz</h3>
+      <button class="close-cart-btn" onclick="toggleCart(false)"><i data-lucide="x"></i></button>
+    </div>
+    
+    <!-- Cart Items list -->
+    <div class="cart-items-list" id="cartItemsList">
+      <!-- Dynamic cart items loaded from JS -->
+    </div>
+
+    <!-- Cart Footer -->
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <span>Jami summa:</span>
+        <span id="cartTotalPrice">0 UZS</span>
+      </div>
+      <button class="checkout-btn" onclick="startOrderFromCart()">Buyurtma berish <i data-lucide="chevron-right"></i></button>
+    </div>
+  </div>
+
+  <!-- Notification Alert Box -->
+  <div id="alertDialog" class="alert-dialog" style="display: none;">
+    <!-- Filled dynamically -->
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
